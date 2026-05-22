@@ -1,26 +1,76 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* Brand */
+    --color-brand-primary: #0A0A0A;      /* Near-black — professional */
+    --color-brand-accent: #FF4F00;       /* Vibrant orange — DITHub signature */
+    --color-brand-accent-hover: #E64500;
+
+    /* Surfaces */
+    --color-bg-base: #F9F9F8;
+    --color-bg-surface: #FFFFFF;
+    --color-bg-elevated: #FFFFFF;
+    --color-bg-subtle: #F3F3F1;
+
+    /* Text */
+    --color-text-primary: #0A0A0A;
+    --color-text-secondary: #6B6B6B;
+    --color-text-tertiary: #A0A0A0;
+    --color-text-inverse: #FFFFFF;
+
+    /* Borders */
+    --color-border-default: #E5E5E2;
+    --color-border-strong: #C5C5C0;
+
+    /* Semantic */
+    --color-success: #16A34A;
+    --color-warning: #D97706;
+    --color-danger: #DC2626;
+    --color-info: #2563EB;
+
+    /* Deal stages */
+    --color-stage-lead: #8B5CF6;
+    --color-stage-discovery: #3B82F6;
+    --color-stage-proposal: #F59E0B;
+    --color-stage-negotiation: #EF4444;
+    --color-stage-won: #10B981;
+    --color-stage-lost: #6B7280;
+
+    /* Lead score */
+    --color-score-low: #EF4444;
+    --color-score-mid: #F59E0B;
+    --color-score-high: #10B981;
+
+    /* Radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.10);
+  }
+
+  [data-theme="dark"] {
+    --color-bg-base: #0F0F0F;
+    --color-bg-surface: #1A1A1A;
+    --color-bg-elevated: #242424;
+    --color-bg-subtle: #1F1F1F;
+    --color-text-primary: #F5F5F3;
+    --color-text-secondary: #A0A0A0;
+    --color-text-tertiary: #6B6B6B;
+    --color-border-default: #2A2A2A;
+    --color-border-strong: #3A3A3A;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+
+
+body { font-family: 'DM Sans', sans-serif; }
+.font-display { font-family: 'Instrument Serif', serif; }

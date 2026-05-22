@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── AUTH ────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?   // hashed with bcrypt
+  role          Role      @default(MEMBER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  contacts      Contact[]
+  deals         Deal[]     @relation("DealOwner")
+  activities    Activity[]
+  projects      Project[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("sessions")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+}
+
+// ─── CRM CORE ────────────────────────────────────────────
+
+model Contact {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String?  @unique
+  phone       String?
+  title       String?
+  linkedIn    String?
+  avatar      String?
+  tags        String[] @default([])
+  notes       String?  @db.Text
+  leadScore   Int?     @default(0)   // 0–100, AI-generated
+  leadStatus  LeadStatus @default(NEW)
+  source      String?
+  ownerId     String?
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner       User?      @relation(fields: [ownerId], references: [id])
+  company     Company?   @relation(fields: [companyId], references: [id])
+  deals       Deal[]
+  activities  Activity[]
+  emails      EmailLog[]
+
+  @@map("contacts")
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  website     String?
+  industry    String?
+  size        String?
+  country     String?
+  city        String?
+  logo        String?
+  annualRevenue Float?
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  contacts    Contact[]
+  deals       Deal[]
+  projects    Project[]
+
+  @@map("companies")
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+model Deal {
+  id          String     @id @default(cuid())
+  title       String
+  value       Float      @default(0)
+  currency    String     @default("INR")
+  stage       DealStage  @default(LEAD)
+  probability Int        @default(0)   // 0–100
+  closeDate   DateTime?
+  notes       String?    @db.Text
+  tags        String[]   @default([])
+  ownerId     String?
+  contactId   String?
+  companyId   String?
+  projectId   String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  owner       User?      @relation("DealOwner", fields: [ownerId], references: [id])
+  contact     Contact?   @relation(fields: [contactId], references: [id])
+  company     Company?   @relation(fields: [companyId], references: [id])
+  project     Project?   @relation(fields: [projectId], references: [id])
+  activities  Activity[]
+
+  @@map("deals")
+}
+
+enum DealStage {
+  LEAD
+  DISCOVERY
+  PROPOSAL
+  NEGOTIATION
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+// ─── AGENCY MODULE ───────────────────────────────────────
+
+model Project {
+  id            String        @id @default(cuid())
+  name          String
+  description   String?       @db.Text
+  status        ProjectStatus @default(ACTIVE)
+  type          ProjectType   @default(ONE_TIME)
+  startDate     DateTime?
+  endDate       DateTime?
+  budget        Float?
+  retainerAmount Float?       // monthly retainer value
+  retainerDay   Int?          // day of month invoice is raised
+  currency      String        @default("INR")
+  ownerId       String?
+  companyId     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  owner         User?         @relation(fields: [ownerId], references: [id])
+  company       Company?      @relation(fields: [companyId], references: [id])
+  deals         Deal[]
+  milestones    Milestone[]
+  activities    Activity[]
+
+  @@map("projects")
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum ProjectType {
+  ONE_TIME
+  RETAINER
+  HOURLY
+}
+
+model Milestone {
+  id          String   @id @default(cuid())
+  title       String
+  dueDate     DateTime?
+  completed   Boolean  @default(false)
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@map("milestones")
+}
+
+// ─── ACTIVITY & COMMUNICATION ────────────────────────────
+
+model Activity {
+  id          String       @id @default(cuid())
+  type        ActivityType
+  title       String
+  description String?      @db.Text
+  dueDate     DateTime?
+  completedAt DateTime?
+  outcome     String?
+  ownerId     String?
+  contactId   String?
+  dealId      String?
+  projectId   String?
+  companyId   String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  owner       User?    @relation(fields: [ownerId], references: [id])
+  contact     Contact? @relation(fields: [contactId], references: [id])
+  deal        Deal?    @relation(fields: [dealId], references: [id])
+  project     Project? @relation(fields: [projectId], references: [id])
+  company     Company? @relation(fields: [companyId], references: [id])
+
+  @@map("activities")
+}
+
+enum ActivityType {
+  CALL
+  EMAIL
+  MEETING
+  NOTE
+  TASK
+  DEMO
+  CONTACT
+  DEAL
+  COMPANY
+  PROJECT
+  MILESTONE
+}
+
+model EmailLog {
+  id          String   @id @default(cuid())
+  subject     String
+  body        String   @db.Text
+  fromEmail   String
+  toEmail     String
+  sentAt      DateTime @default(now())
+  opened      Boolean  @default(false)
+  contactId   String?
+  contact     Contact? @relation(fields: [contactId], references: [id])
+
+  @@map("email_logs")
+}
