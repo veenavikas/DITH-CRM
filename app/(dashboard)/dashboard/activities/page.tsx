@@ -100,10 +100,10 @@ export default function ActivitiesPage() {
                           <img src={activity.owner.image} alt="" className="w-4 h-4 rounded-full" />
                         ) : (
                           <div className="w-4 h-4 rounded-full bg-gray-100 flex items-center justify-center text-[8px] font-bold">
-                            {activity.owner.name[0]}
+                            {activity.owner.name?.[0] || 'U'}
                           </div>
                         )}
-                        <span className="text-[10px] text-[var(--color-text-secondary)]">{activity.owner.name}</span>
+                        <span className="text-[10px] text-[var(--color-text-secondary)]">{activity.owner.name || 'Unknown User'}</span>
                       </div>
                     )}
                     

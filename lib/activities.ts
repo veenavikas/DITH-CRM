@@ -29,7 +29,7 @@ export async function logActivity({
         title,
         description,
         type,
-        userId,
+        ownerId: userId,
         contactId,
         dealId,
         companyId,

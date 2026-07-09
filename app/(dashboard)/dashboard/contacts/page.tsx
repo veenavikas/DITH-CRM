@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { User, Search, Plus, Filter, Download, MoreHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
-import { ContactForm, type ContactInput } from '@/components/contacts/ContactForm'
+import { ContactForm } from '@/components/contacts/ContactForm'
+import type { ContactInput } from '@/lib/validations'
 import { cn } from '@/lib/utils'
 
 const INITIAL_CONTACTS = [

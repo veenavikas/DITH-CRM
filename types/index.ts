@@ -113,11 +113,14 @@ export interface Activity {
   contactId: string | null
   dealId: string | null
   projectId: string | null
+  companyId: string | null
   createdAt: string
   updatedAt: string
   owner?: UserSummary | null
   contact?: { id: string; firstName: string; lastName: string } | null
   deal?: { id: string; title: string } | null
+  project?: { id: string; name: string } | null
+  company?: { id: string; name: string } | null
 }
 
 export interface Project {
