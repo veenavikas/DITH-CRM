@@ -110,6 +110,7 @@ model Company {
   contacts    Contact[]
   deals       Deal[]
   projects    Project[]
+  activities  Activity[]
 
   @@map("companies")
 }

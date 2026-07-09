@@ -1,8 +1,10 @@
 'use client'
 
 import { useSession, signOut } from 'next-auth/react'
-import { Bell, ChevronDown, LogOut, User } from 'lucide-react'
+import { Bell, ChevronDown, LogOut, User, Search, Plus, Settings, HelpCircle, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 
 interface TopNavProps {
   title?: string
@@ -13,56 +15,93 @@ export function TopNav({ title }: TopNavProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="h-16 bg-[var(--color-bg-surface)] border-b border-[var(--color-border-default)] flex items-center justify-between px-6 shrink-0">
-      {/* Page title / breadcrumb */}
-      <div>
+    <header className="h-14 bg-[var(--color-bg-surface)] border-b border-[var(--color-border-default)] flex items-center justify-between px-5 shrink-0 z-20">
+      {/* Left section / Breadcrumbs */}
+      <div className="flex items-center gap-2 flex-1 min-w-0">
+        <span className="text-[13px] font-medium text-[var(--color-text-tertiary)] hidden md:block">
+          DITHub CRM
+        </span>
         {title && (
-          <h1 className="text-lg font-semibold text-[var(--color-text-primary)]">{title}</h1>
+          <>
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--color-border-strong)] hidden md:block" />
+            <h1 className="text-[14px] font-semibold text-[var(--color-text-primary)] truncate">
+              {title}
+            </h1>
+          </>
         )}
       </div>
 
+      {/* Center section / Global Search */}
+      <div className="flex-1 max-w-xl mx-4 hidden sm:block">
+        <div className="relative w-full">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-3.5 w-3.5 text-[var(--color-text-tertiary)]" />
+          </div>
+          <input
+            type="text"
+            className="block w-full pl-9 pr-3 py-1.5 border border-[var(--color-border-default)] rounded text-[13px] placeholder-[var(--color-text-tertiary)] bg-[var(--color-bg-base)] focus:outline-none focus:ring-1 focus:ring-[var(--color-brand-accent)] focus:border-[var(--color-brand-accent)] transition-colors"
+            placeholder="Search all records..."
+          />
+        </div>
+      </div>
+
       {/* Right section */}
-      <div className="flex items-center gap-3">
-        {/* Notifications */}
+      <div className="flex items-center gap-1.5 flex-1 justify-end">
+        {/* Quick Add */}
         <button
-          aria-label="Notifications"
-          className="relative w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[var(--color-bg-subtle)] transition-colors"
+          onClick={() => toast.success('Quick Add triggered (Mock)')}
+          aria-label="Quick Add"
+          className="h-7 px-2.5 flex items-center gap-1.5 rounded bg-[var(--color-brand-accent)] text-white hover:bg-[var(--color-brand-accent-hover)] transition-colors shadow-sm mr-2"
         >
-          <Bell className="w-4 h-4 text-[var(--color-text-secondary)]" />
+          <Plus className="w-3.5 h-3.5" />
+          <span className="text-xs font-medium hidden lg:block">New</span>
         </button>
+
+        {/* Icons */}
+        <div className="flex items-center gap-0.5 border-r border-[var(--color-border-default)] pr-2 mr-2">
+          <button onClick={() => toast('Settings opened (Mock)')} className="w-7 h-7 flex items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] transition-colors">
+            <Settings className="w-4 h-4" />
+          </button>
+          <button onClick={() => toast('Help opened (Mock)')} className="w-7 h-7 flex items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] transition-colors">
+            <HelpCircle className="w-4 h-4" />
+          </button>
+          <button onClick={() => toast('Notifications opened (Mock)')} className="relative w-7 h-7 flex items-center justify-center rounded text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] transition-colors">
+            <Bell className="w-4 h-4" />
+            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full border border-[var(--color-bg-surface)]"></span>
+          </button>
+        </div>
 
         {/* User menu */}
         <div className="relative">
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-[var(--color-bg-subtle)] transition-colors"
+            className="flex items-center gap-2 px-1.5 py-1 rounded hover:bg-[var(--color-bg-subtle)] transition-colors"
           >
-            <div className="w-7 h-7 rounded-full bg-[var(--color-brand-accent)] flex items-center justify-center">
-              <User className="w-4 h-4 text-white" />
+            <div className="w-6 h-6 rounded-full bg-[var(--color-brand-primary)] flex items-center justify-center shadow-sm">
+              <User className="w-3 h-3 text-white" />
             </div>
-            <span className="text-sm font-medium text-[var(--color-text-primary)] hidden sm:block">
-              {session?.user?.name ?? session?.user?.email}
-            </span>
-            <ChevronDown className="w-3 h-3 text-[var(--color-text-tertiary)]" />
+            <ChevronDown className="w-3.5 h-3.5 text-[var(--color-text-tertiary)]" />
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-full mt-1 w-48 rounded-xl bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] shadow-[var(--shadow-lg)] z-50 overflow-hidden">
-              <div className="px-3 py-2 border-b border-[var(--color-border-default)]">
-                <p className="text-xs font-medium text-[var(--color-text-primary)] truncate">
-                  {session?.user?.name}
+            <div className="absolute right-0 top-full mt-1 w-56 rounded-md bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] shadow-[var(--shadow-lg)] z-50 overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[var(--color-border-default)] bg-[var(--color-bg-base)]">
+                <p className="text-[13px] font-semibold text-[var(--color-text-primary)] truncate">
+                  {session?.user?.name || 'Admin User'}
                 </p>
-                <p className="text-xs text-[var(--color-text-tertiary)] truncate">
-                  {session?.user?.email}
+                <p className="text-[11px] text-[var(--color-text-secondary)] truncate mt-0.5">
+                  {session?.user?.email || 'admin@example.com'}
                 </p>
               </div>
-              <button
-                onClick={() => signOut({ callbackUrl: '/login' })}
-                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                Sign out
-              </button>
+              <div className="py-1">
+                <button
+                  onClick={() => signOut({ callbackUrl: '/login' })}
+                  className="w-full flex items-center gap-2 px-4 py-1.5 text-[13px] text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign out
+                </button>
+              </div>
             </div>
           )}
         </div>

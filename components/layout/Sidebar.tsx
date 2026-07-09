@@ -15,17 +15,38 @@ import {
   ChevronLeft,
   ChevronRight,
   Zap,
+  Target,
+  CheckSquare,
+  ListTodo
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-const navItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/dashboard/contacts', label: 'Contacts', icon: Users },
-  { href: '/dashboard/deals', label: 'Deals', icon: TrendingUp },
-  { href: '/dashboard/companies', label: 'Companies', icon: Building2 },
-  { href: '/dashboard/projects', label: 'Projects', icon: FolderKanban, badge: 'AGENCY' },
-  { href: '/dashboard/activities', label: 'Activities', icon: CalendarCheck },
-  { href: '/dashboard/reports', label: 'Reports', icon: BarChart3 },
+const navGroups = [
+  {
+    label: 'Sales',
+    items: [
+      { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
+      { href: '/dashboard/leads', label: 'Leads', icon: Target },
+      { href: '/dashboard/contacts', label: 'Contacts', icon: Users },
+      { href: '/dashboard/companies', label: 'Accounts', icon: Building2 },
+      { href: '/dashboard/deals', label: 'Deals', icon: TrendingUp },
+    ]
+  },
+  {
+    label: 'Workspace',
+    items: [
+      { href: '/dashboard/tasks', label: 'Tasks', icon: CheckSquare },
+      { href: '/dashboard/meetings', label: 'Meetings', icon: CalendarCheck },
+      { href: '/dashboard/activities', label: 'All Activities', icon: ListTodo },
+    ]
+  },
+  {
+    label: 'Operations',
+    items: [
+      { href: '/dashboard/projects', label: 'Projects', icon: FolderKanban, badge: 'AGENCY' },
+      { href: '/dashboard/reports', label: 'Reports', icon: BarChart3 },
+    ]
+  }
 ]
 
 export function Sidebar() {
@@ -44,18 +65,18 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'flex flex-col h-screen bg-[var(--color-bg-surface)] border-r border-[var(--color-border-default)] transition-all duration-200 shrink-0',
-        collapsed ? 'w-16' : 'w-60'
+        'flex flex-col h-screen bg-slate-900 border-r border-slate-800 transition-all duration-300 shrink-0 z-10',
+        collapsed ? 'w-[72px]' : 'w-64'
       )}
     >
       {/* Logo */}
-      <div className="h-16 flex items-center px-4 border-b border-[var(--color-border-default)]">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-brand-accent)] flex items-center justify-center shrink-0">
+      <div className="h-16 flex items-center px-5 border-b border-slate-800">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-8 h-8 rounded bg-blue-600 flex items-center justify-center shrink-0 shadow-sm">
             <Zap className="w-4 h-4 text-white" />
           </div>
           {!collapsed && (
-            <span className="font-semibold text-[var(--color-text-primary)] truncate text-sm">
+            <span className="font-bold text-white text-[15px] truncate tracking-tight">
               DITHub CRM
             </span>
           )}
@@ -63,44 +84,58 @@ export function Sidebar() {
       </div>
 
       {/* Nav items */}
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-        {navItems.map(({ href, label, icon: Icon, badge }) => {
-          const isActive = pathname === href || (href !== '/dashboard' && pathname.startsWith(href))
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors group',
-                isActive
-                  ? 'bg-[var(--color-brand-accent)] text-white'
-                  : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]'
-              )}
-              title={collapsed ? label : undefined}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              {!collapsed && (
-                <span className="flex-1 truncate">{label}</span>
-              )}
-              {!collapsed && badge && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-600">
-                  {badge}
-                </span>
-              )}
-            </Link>
-          )
-        })}
+      <nav className="flex-1 px-3 py-4 space-y-6 overflow-y-auto overflow-x-hidden">
+        {navGroups.map((group, i) => (
+          <div key={i}>
+            {!collapsed && (
+              <div className="px-3 mb-2 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                {group.label}
+              </div>
+            )}
+            <div className="space-y-0.5">
+              {group.items.map(({ href, label, icon: Icon, badge }) => {
+                const isActive = pathname === href || (href !== '/dashboard' && pathname.startsWith(href))
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={cn(
+                      'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors group relative',
+                      isActive
+                        ? 'bg-slate-800 text-white'
+                        : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                    )}
+                    title={collapsed ? label : undefined}
+                  >
+                    {isActive && (
+                      <div className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-blue-500 rounded-r-md" />
+                    )}
+                    <Icon className={cn("w-4.5 h-4.5 shrink-0", isActive ? "text-blue-400" : "text-slate-500 group-hover:text-slate-400")} />
+                    {!collapsed && (
+                      <span className="flex-1 truncate">{label}</span>
+                    )}
+                    {!collapsed && badge && (
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-900/50 text-blue-300 border border-blue-800/50">
+                        {badge}
+                      </span>
+                    )}
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* Bottom section */}
-      <div className="p-3 border-t border-[var(--color-border-default)] space-y-1">
+      <div className="p-3 border-t border-slate-800 space-y-0.5">
         <Link
           href="/dashboard/settings"
           className={cn(
-            'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+            'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors',
             pathname.startsWith('/dashboard/settings')
-              ? 'bg-[var(--color-brand-accent)] text-white'
-              : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]'
+              ? 'bg-slate-800 text-white'
+              : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
           )}
         >
           <Settings className="w-4 h-4 shrink-0" />
@@ -109,7 +144,7 @@ export function Sidebar() {
 
         <button
           onClick={toggleCollapsed}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[var(--color-text-tertiary)] hover:bg-[var(--color-bg-subtle)] transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-slate-500 hover:bg-slate-800/50 hover:text-slate-300 transition-colors"
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? (

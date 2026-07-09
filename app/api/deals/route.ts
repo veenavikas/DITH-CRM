@@ -1,90 +1,28 @@
 import { NextResponse } from 'next/server'
-import { auth } from '@/lib/auth'
-import prisma from '@/lib/db'
-import { dealSchema, paginationSchema } from '@/lib/validations'
+import { dealSchema } from '@/lib/validations'
+
+const MOCK_DEALS = [
+  { id: '1', title: 'Q3 License Renewal', value: 50000, currency: '$', stage: 'LEAD', probability: 20, contact: { firstName: 'John', lastName: 'Doe' }, company: { name: 'Acme Corp' }, owner: { name: 'Admin User' } },
+  { id: '2', title: 'Enterprise Rollout', value: 150000, currency: '$', stage: 'NEGOTIATION', probability: 80, contact: { firstName: 'Jane', lastName: 'Smith' }, company: { name: 'Globex' }, owner: { name: 'Manager User' } },
+  { id: '3', title: 'Initial Consultation', value: 5000, currency: '$', stage: 'DISCOVERY', probability: 40, contact: { firstName: 'Peter', lastName: 'Gibbons' }, company: { name: 'Initech' }, owner: { name: 'Admin User' } }
+]
 
 export async function GET(request: Request) {
-  try {
-    const session = await auth()
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized', code: 'UNAUTHORIZED' },
-        { status: 401 }
-      )
-    }
-
-    const { searchParams } = new URL(request.url)
-    const stage = searchParams.get('stage') ?? undefined
-    const contactId = searchParams.get('contactId') ?? undefined
-    const companyId = searchParams.get('companyId') ?? undefined
-
-    const deals = await prisma.deal.findMany({
-      where: {
-        ...(stage ? { stage: stage as any } : {}),
-        ...(contactId ? { contactId } : {}),
-        ...(companyId ? { companyId } : {}),
-      },
-      include: {
-        owner: { select: { id: true, name: true, email: true, image: true } },
-        contact: { select: { id: true, firstName: true, lastName: true } },
-        company: { select: { id: true, name: true, logo: true } },
-      },
-      orderBy: { updatedAt: 'desc' },
-    })
-
-    return NextResponse.json({ success: true, data: deals })
-  } catch (err) {
-    console.error('[API /deals GET]', err)
-    return NextResponse.json(
-      { success: false, error: 'Internal server error', code: 'INTERNAL_ERROR' },
-      { status: 500 }
-    )
-  }
+  return NextResponse.json({ success: true, data: MOCK_DEALS })
 }
 
 export async function POST(request: Request) {
   try {
-    const session = await auth()
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized', code: 'UNAUTHORIZED' },
-        { status: 401 }
-      )
-    }
-
     const body = await request.json()
     const parsed = dealSchema.safeParse(body)
 
     if (!parsed.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Validation failed',
-          code: 'VALIDATION_ERROR',
-          details: parsed.error.flatten(),
-        },
-        { status: 400 }
-      )
+      return NextResponse.json({ success: false, error: 'Validation failed' }, { status: 400 })
     }
 
-    const deal = await prisma.deal.create({
-      data: {
-        ...parsed.data,
-        ownerId: parsed.data.ownerId || session.user.id,
-      },
-      include: {
-        owner: { select: { id: true, name: true, email: true, image: true } },
-        contact: { select: { id: true, firstName: true, lastName: true } },
-        company: { select: { id: true, name: true, logo: true } },
-      },
-    })
-
+    const deal = { ...parsed.data, id: Date.now().toString(), createdAt: new Date().toISOString() }
     return NextResponse.json({ success: true, data: deal }, { status: 201 })
   } catch (err) {
-    console.error('[API /deals POST]', err)
-    return NextResponse.json(
-      { success: false, error: 'Internal server error', code: 'INTERNAL_ERROR' },
-      { status: 500 }
-    )
+    return NextResponse.json({ success: false, error: 'Error' }, { status: 500 })
   }
 }

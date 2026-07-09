@@ -1,131 +1,46 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
-import prisma from '@/lib/db'
 import { contactSchema, paginationSchema } from '@/lib/validations'
 
-// ─── GET /api/contacts ────────────────────────────────────────────────────────
+// Mock Data
+const MOCK_CONTACTS = [
+  { id: '1', firstName: 'John', lastName: 'Doe', email: 'john@acme.com', phone: '123-456-7890', title: 'CEO', leadStatus: 'NEW', tags: ['Decision Maker', 'Enterprise'], createdAt: new Date().toISOString(), owner: { name: 'Admin' }, company: { name: 'Acme Corp' }, _count: { deals: 2, activities: 5 } },
+  { id: '2', firstName: 'Jane', lastName: 'Smith', email: 'jane@globex.com', phone: '098-765-4321', title: 'CTO', leadStatus: 'QUALIFIED', tags: ['Technical'], createdAt: new Date().toISOString(), owner: { name: 'Admin' }, company: { name: 'Globex Inc' }, _count: { deals: 1, activities: 2 } }
+]
+
 export async function GET(request: Request) {
   try {
-    const session = await auth()
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized', code: 'UNAUTHORIZED' },
-        { status: 401 }
-      )
-    }
-
     const { searchParams } = new URL(request.url)
-    const params = paginationSchema.parse({
-      page: searchParams.get('page') ?? 1,
-      perPage: searchParams.get('perPage') ?? 25,
-      search: searchParams.get('search') ?? undefined,
-      sortBy: searchParams.get('sortBy') ?? 'createdAt',
-      sortOrder: searchParams.get('sortOrder') ?? 'desc',
-    })
-
-    const filterStatus = searchParams.get('filter[status]') ?? undefined
-    const filterOwnerId = searchParams.get('filter[ownerId]') ?? undefined
-    const filterCompanyId = searchParams.get('filter[companyId]') ?? undefined
-
-    const where = {
-      ...(params.search
-        ? {
-            OR: [
-              { firstName: { contains: params.search, mode: 'insensitive' as const } },
-              { lastName: { contains: params.search, mode: 'insensitive' as const } },
-              { email: { contains: params.search, mode: 'insensitive' as const } },
-              { phone: { contains: params.search, mode: 'insensitive' as const } },
-            ],
-          }
-        : {}),
-      ...(filterStatus ? { leadStatus: filterStatus as never } : {}),
-      ...(filterOwnerId ? { ownerId: filterOwnerId } : {}),
-      ...(filterCompanyId ? { companyId: filterCompanyId } : {}),
-    }
-
-    const [contacts, total] = await Promise.all([
-      prisma.contact.findMany({
-        where,
-        include: {
-          owner: { select: { id: true, name: true, email: true, image: true } },
-          company: { select: { id: true, name: true, logo: true } },
-          _count: { select: { deals: true, activities: true } },
-        },
-        orderBy: { [params.sortBy ?? 'createdAt']: params.sortOrder },
-        skip: (params.page - 1) * params.perPage,
-        take: params.perPage,
-      }),
-      prisma.contact.count({ where }),
-    ])
+    const page = Number(searchParams.get('page') ?? 1)
+    const perPage = Number(searchParams.get('perPage') ?? 25)
 
     return NextResponse.json({
       success: true,
-      data: contacts,
+      data: MOCK_CONTACTS,
       meta: {
-        total,
-        page: params.page,
-        perPage: params.perPage,
-        totalPages: Math.ceil(total / params.perPage),
+        total: MOCK_CONTACTS.length,
+        page,
+        perPage,
+        totalPages: 1,
       },
     })
   } catch (err) {
-    console.error('[API /contacts GET]', err)
-    return NextResponse.json(
-      { success: false, error: 'Internal server error', code: 'INTERNAL_ERROR' },
-      { status: 500 }
-    )
+    return NextResponse.json({ success: false, error: 'Error' }, { status: 500 })
   }
 }
 
-// ─── POST /api/contacts ───────────────────────────────────────────────────────
 export async function POST(request: Request) {
   try {
-    const session = await auth()
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized', code: 'UNAUTHORIZED' },
-        { status: 401 }
-      )
-    }
-
     const body = await request.json()
     const parsed = contactSchema.safeParse(body)
-
+    
     if (!parsed.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Validation failed',
-          code: 'VALIDATION_ERROR',
-          details: parsed.error.flatten(),
-        },
-        { status: 400 }
-      )
+      return NextResponse.json({ success: false, error: 'Validation failed' }, { status: 400 })
     }
 
-    const { email, phone, ownerId, companyId, linkedIn, ...rest } = parsed.data
-
-    const contact = await prisma.contact.create({
-      data: {
-        ...rest,
-        email: email || null,
-        phone: phone || null,
-        linkedIn: linkedIn || null,
-        ownerId: ownerId || session.user.id,
-        companyId: companyId || null,
-      },
-      include: {
-        owner: { select: { id: true, name: true, email: true, image: true } },
-        company: { select: { id: true, name: true, logo: true } },
-      },
-    })
-
+    const contact = { ...parsed.data, id: Date.now().toString(), createdAt: new Date().toISOString() }
     return NextResponse.json({ success: true, data: contact }, { status: 201 })
   } catch (err) {
-    console.error('[API /contacts POST]', err)
-    return NextResponse.json(
-      { success: false, error: 'Internal server error', code: 'INTERNAL_ERROR' },
-      { status: 500 }
-    )
+    return NextResponse.json({ success: false, error: 'Error' }, { status: 500 })
   }
 }

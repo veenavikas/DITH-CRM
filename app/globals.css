@@ -6,25 +6,25 @@
 @layer base {
   :root {
     /* Brand */
-    --color-brand-primary: #0A0A0A;      /* Near-black — professional */
-    --color-brand-accent: #FF4F00;       /* Vibrant orange — DITHub signature */
-    --color-brand-accent-hover: #E64500;
+    --color-brand-primary: #0F172A;      /* Deep Slate Navy for Sidebar / Trust */
+    --color-brand-accent: #2563EB;       /* Enterprise Blue */
+    --color-brand-accent-hover: #1D4ED8; /* Darker Blue */
 
     /* Surfaces */
-    --color-bg-base: #F9F9F8;
+    --color-bg-base: #F8FAFC;
     --color-bg-surface: #FFFFFF;
     --color-bg-elevated: #FFFFFF;
-    --color-bg-subtle: #F3F3F1;
+    --color-bg-subtle: #F8FAFC;
 
     /* Text */
-    --color-text-primary: #0A0A0A;
-    --color-text-secondary: #6B6B6B;
-    --color-text-tertiary: #A0A0A0;
+    --color-text-primary: #0F172A;
+    --color-text-secondary: #475569;
+    --color-text-tertiary: #94A3B8;
     --color-text-inverse: #FFFFFF;
 
     /* Borders */
-    --color-border-default: #E5E5E2;
-    --color-border-strong: #C5C5C0;
+    --color-border-default: #E2E8F0;
+    --color-border-strong: #CBD5E1;
 
     /* Semantic */
     --color-success: #16A34A;
@@ -45,16 +45,16 @@
     --color-score-mid: #F59E0B;
     --color-score-high: #10B981;
 
-    /* Radius */
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --radius-xl: 20px;
+    /* Radius - More structured/sharp for enterprise */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
 
     /* Shadows */
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
-    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
-    --shadow-lg: 0 8px 24px rgba(0,0,0,0.10);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.06), 0 4px 6px -4px rgba(0,0,0,0.04);
   }
 
   [data-theme="dark"] {
