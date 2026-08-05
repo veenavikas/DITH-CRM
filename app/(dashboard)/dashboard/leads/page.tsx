@@ -1,11 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { Target, Search, Plus, Filter, Download, MoreHorizontal, ChevronDown, Check } from 'lucide-react'
+import { Target, Search, Plus, Filter, Download, MoreHorizontal, ChevronDown, Check, CheckCircle2, ArrowRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { LeadForm, type LeadInput } from '@/components/leads/LeadForm'
 import { ImportLeadsModal, type ParsedLead } from '@/components/leads/ImportLeadsModal'
 import { AiLeadPanel, type AILeadData } from '@/components/leads/AiLeadPanel'
+import { LeadConvertModal } from '@/components/leads/LeadConvertModal'
 import { cn } from '@/lib/utils'
 
 const INITIAL_LEADS = [
@@ -20,6 +21,7 @@ export default function LeadsPage() {
   const [showForm, setShowForm] = useState(false)
   const [showImportModal, setShowImportModal] = useState(false)
   const [activeAiLead, setActiveAiLead] = useState<AILeadData | null>(null)
+  const [convertLead, setConvertLead] = useState<any | null>(null)
   const [leads, setLeads] = useState(INITIAL_LEADS)
   const [selectedLeads, setSelectedLeads] = useState<Set<string>>(new Set())
 
@@ -262,12 +264,12 @@ export default function LeadsPage() {
                       </div>
                     </td>
                     <td className="px-4 py-2 text-[12px] text-[var(--color-text-tertiary)]">{lead.date}</td>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2" onClick={(e) => e.stopPropagation()}>
                       <button 
-                        onClick={(e) => { e.stopPropagation(); toast('Actions opened (Mock)') }}
-                        className="p-1 rounded text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-border-default)] opacity-0 group-hover:opacity-100 transition-all"
+                        onClick={() => setConvertLead(lead)}
+                        className="px-2 py-1 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded text-[11px] font-bold flex items-center gap-1 transition-colors"
                       >
-                        <MoreHorizontal className="w-4 h-4" />
+                        <CheckCircle2 className="w-3 h-3 text-green-600" /> Convert
                       </button>
                     </td>
                   </tr>
@@ -286,6 +288,15 @@ export default function LeadsPage() {
           </div>
         </div>
       </div>
+
+      {/* Convert Lead Modal */}
+      {convertLead && (
+        <LeadConvertModal
+          lead={convertLead}
+          onClose={() => setConvertLead(null)}
+          onSuccess={() => setLeads(prev => prev.filter(l => l.id !== convertLead.id))}
+        />
+      )}
     </div>
   )
 }

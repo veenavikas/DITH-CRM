@@ -95,9 +95,22 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <span className={cn('px-2 py-0.5 rounded-full font-bold uppercase tracking-wider text-[10px]', PROJECT_STATUS_COLORS[project.status])}>
-              {project.status}
-            </span>
+            <select
+              value={project.status}
+              onChange={async (e) => {
+                const nextStatus = e.target.value as any
+                await updateProject.mutateAsync({ status: nextStatus })
+              }}
+              className={cn(
+                'px-3 py-1 rounded-full font-bold uppercase tracking-wider text-xs border cursor-pointer focus:outline-none shadow-sm transition-all',
+                PROJECT_STATUS_COLORS[project.status]
+              )}
+            >
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="ON_HOLD">ON HOLD</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
             <span className="text-xs font-medium text-[var(--color-text-tertiary)] bg-[var(--color-bg-subtle)] px-2 py-0.5 rounded uppercase">
               {PROJECT_TYPE_LABELS[project.type]}
             </span>

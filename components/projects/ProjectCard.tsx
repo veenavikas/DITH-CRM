@@ -1,11 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { FolderKanban, Calendar, Building2, CheckCircle2, Circle } from 'lucide-react'
+import { FolderKanban, Calendar, Building2, CheckCircle2, Circle, ExternalLink } from 'lucide-react'
 import type { Project } from '@/types'
 import { PROJECT_STATUS_COLORS, PROJECT_TYPE_LABELS } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
+import { toast } from 'sonner'
 
 interface ProjectCardProps {
   project: Project
@@ -71,22 +72,38 @@ export function ProjectCard({ project }: ProjectCardProps) {
       </div>
 
       <div className="mt-5 pt-4 border-t border-[var(--color-border-default)] flex items-center justify-between">
-        <div className="flex -space-x-2">
-          {project.owner?.image ? (
-            <img
-              src={project.owner.image}
-              alt={project.owner.name || ''}
-              className="w-6 h-6 rounded-full border-2 border-white"
-            />
-          ) : (
-            <div className="w-6 h-6 rounded-full bg-gray-100 border-2 border-white flex items-center justify-center text-[10px] font-bold text-gray-500">
-              {project.owner?.name?.[0] || 'U'}
-            </div>
-          )}
+        <div className="flex items-center gap-2">
+          <div className="flex -space-x-2">
+            {project.owner?.image ? (
+              <img
+                src={project.owner.image}
+                alt={project.owner.name || ''}
+                className="w-6 h-6 rounded-full border-2 border-white"
+              />
+            ) : (
+              <div className="w-6 h-6 rounded-full bg-gray-100 border-2 border-white flex items-center justify-center text-[10px] font-bold text-gray-500">
+                {project.owner?.name?.[0] || 'U'}
+              </div>
+            )}
+          </div>
+          <span className="text-[10px] font-medium text-[var(--color-text-tertiary)] uppercase tracking-tight">
+            Updated {format(new Date(project.updatedAt), 'MMM d')}
+          </span>
         </div>
-        <span className="text-[10px] font-medium text-[var(--color-text-tertiary)] uppercase tracking-tight">
-          Updated {format(new Date(project.updatedAt), 'MMM d')}
-        </span>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            const url = `${window.location.origin}/portal/${project.id}`
+            navigator.clipboard.writeText(url)
+            toast.success('Client Portal link copied to clipboard!')
+          }}
+          className="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 hover:underline px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 transition-colors"
+        >
+          <ExternalLink className="w-3 h-3" /> Client Portal
+        </button>
       </div>
     </Link>
   )

@@ -1,29 +1,55 @@
 import { auth } from '@/lib/auth'
 import prisma from '@/lib/db'
-import { TrendingUp, Users, Building2, Calendar, Sparkles, AlertCircle, ArrowRight } from 'lucide-react'
+import { TrendingUp, Users, Building2, Calendar, Sparkles, ArrowRight, ShieldAlert, CheckCircle2 } from 'lucide-react'
 import Link from 'next/link'
 
 async function getStats() {
-  return {
-    contacts: 145,
-    deals: 24,
-    companies: 48,
-    activeProjects: 12,
-    revenue: 1250000,
-    recentActivities: [
-      {
-        id: '1',
-        title: 'Call with Acme Corp',
-        createdAt: new Date().toISOString(),
-        owner: { name: 'Admin User', image: null }
-      },
-      {
-        id: '2',
-        title: 'Sent Proposal to Globex',
-        createdAt: new Date(Date.now() - 86400000).toISOString(),
-        owner: { name: 'Admin User', image: null }
-      }
-    ]
+  try {
+    const [contactsCount, dealsCount, companiesCount, activeProjectsCount, wonDeals, retainers, recentActivities] = await Promise.all([
+      prisma.contact.count(),
+      prisma.deal.count(),
+      prisma.company.count(),
+      prisma.project.count({ where: { status: 'ACTIVE' } }),
+      prisma.deal.findMany({
+        where: { stage: 'CLOSED_WON' },
+        select: { value: true },
+      }),
+      prisma.project.findMany({
+        where: { type: 'RETAINER', status: 'ACTIVE' },
+        select: { retainerAmount: true },
+      }),
+      prisma.activity.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+        include: {
+          owner: { select: { name: true, image: true } },
+        },
+      }),
+    ])
+
+    const totalWonRevenue = wonDeals.reduce((sum, d) => sum + (d.value || 0), 0)
+    const totalMRR = retainers.reduce((sum, r) => sum + (r.retainerAmount || 0), 0)
+
+    return {
+      contacts: contactsCount,
+      deals: dealsCount,
+      companies: companiesCount,
+      activeProjects: activeProjectsCount,
+      revenue: totalWonRevenue,
+      mrr: totalMRR,
+      recentActivities,
+    }
+  } catch (err) {
+    console.error('[getStats failed]', err)
+    return {
+      contacts: 0,
+      deals: 0,
+      companies: 0,
+      activeProjects: 0,
+      revenue: 0,
+      mrr: 0,
+      recentActivities: [],
+    }
   }
 }
 
@@ -33,18 +59,19 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-4 h-full flex flex-col">
+      {/* Top Header */}
       <div className="flex items-center justify-between shrink-0">
         <div>
           <h1 className="text-xl font-semibold text-[var(--color-text-primary)] tracking-tight">
             Command Center
           </h1>
           <p className="text-[var(--color-text-secondary)] text-[12px] mt-0.5">
-            Welcome back, {session?.user?.name || 'Admin'}. Here is your snapshot.
+            Welcome back, {session?.user?.name || 'Admin'}. Here is your live business snapshot.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/dashboard/reports" className="h-7 px-3 flex items-center text-[12px] font-medium rounded border border-[var(--color-border-default)] bg-white text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)] transition-colors shadow-sm">
-            Generate Report
+          <Link href="/dashboard/retainers" className="h-7 px-3 flex items-center gap-1.5 text-[12px] font-semibold rounded border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors shadow-sm">
+            <ShieldAlert className="w-3.5 h-3.5" /> Retainer Health
           </Link>
           <Link href="/dashboard/projects" className="h-7 px-3 flex items-center text-[12px] font-medium rounded bg-[var(--color-brand-primary)] text-white hover:bg-slate-800 transition-colors shadow-sm">
             New Project
@@ -60,68 +87,89 @@ export default async function DashboardPage() {
         <div className="flex-1 min-w-0">
           <h2 className="text-[14px] font-semibold text-blue-950 flex items-center gap-2">
             AI Copilot: Daily Brief
-            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-200 text-blue-800 uppercase tracking-wider">Beta</span>
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-200 text-blue-800 uppercase tracking-wider">Active</span>
           </h2>
           <p className="text-[12px] text-blue-800/80 mt-1 leading-relaxed max-w-3xl">
-            You have <strong>3 high-value deals</strong> idling in the Negotiation stage. Acme Corp opened your proposal yesterday but hasn't replied. I suggest sending a quick follow-up. 
+            You currently have <strong>{stats.deals} active deals</strong> in pipeline and <strong>₹{stats.mrr.toLocaleString('en-IN')}/mo</strong> in monthly retainer MRR. Use the AI Email Copilot on contact profiles to follow up on high-score leads.
           </p>
           <div className="mt-3 flex gap-2">
-            <button className="h-7 px-3 flex items-center gap-1.5 text-[11px] font-semibold rounded bg-white text-blue-700 border border-blue-200 hover:bg-blue-50 transition-colors shadow-sm">
-              Draft Follow-up to Acme
-            </button>
-            <button className="h-7 px-3 flex items-center gap-1.5 text-[11px] font-semibold rounded bg-transparent text-blue-700 hover:bg-blue-100/50 transition-colors">
-              View At-Risk Deals <ArrowRight className="w-3 h-3" />
-            </button>
+            <Link href="/dashboard/contacts" className="h-7 px-3 flex items-center gap-1.5 text-[11px] font-semibold rounded bg-white text-blue-700 border border-blue-200 hover:bg-blue-50 transition-colors shadow-sm">
+              View Scored Leads
+            </Link>
+            <Link href="/dashboard/retainers" className="h-7 px-3 flex items-center gap-1.5 text-[11px] font-semibold rounded bg-transparent text-blue-700 hover:bg-blue-100/50 transition-colors">
+              Check Retainer MRR <ArrowRight className="w-3 h-3" />
+            </Link>
           </div>
         </div>
       </div>
 
+      {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
         <StatCard
           title="Total Deals"
           value={stats.deals.toString()}
           icon={<TrendingUp className="w-3.5 h-3.5" />}
-          trend="+12%"
+          trend="Active"
           trendType="up"
         />
         <StatCard
-          title="Revenue (Won)"
-          value={`$${stats.revenue.toLocaleString()}`}
-          icon={<div className="font-bold text-[13px]">$</div>}
-          trend="+8%"
+          title="Retainer MRR"
+          value={`₹${stats.mrr.toLocaleString('en-IN')}`}
+          icon={<ShieldAlert className="w-3.5 h-3.5 text-blue-600" />}
+          trend="Monthly"
           trendType="up"
         />
         <StatCard
           title="Contacts"
           value={stats.contacts.toString()}
           icon={<Users className="w-3.5 h-3.5" />}
-          trend="+5%"
-          trendType="up"
+          trend="Database"
+          trendType="neutral"
         />
         <StatCard
           title="Active Projects"
           value={stats.activeProjects.toString()}
           icon={<Calendar className="w-3.5 h-3.5" />}
-          trend="0%"
+          trend="In Delivery"
           trendType="neutral"
         />
       </div>
 
+      {/* Main Grid: Retainer Snapshot + Activity Timeline */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 flex-1 min-h-0">
+        {/* Retainer Health Banner Widget */}
         <div className="lg:col-span-2 bg-white rounded border border-[var(--color-border-default)] shadow-sm flex flex-col min-h-0">
           <div className="flex items-center justify-between p-3 border-b border-[var(--color-border-default)] shrink-0 bg-[var(--color-bg-base)]">
-            <h3 className="font-semibold text-[13px] text-[var(--color-text-primary)]">Pipeline Overview</h3>
+            <h3 className="font-semibold text-[13px] text-[var(--color-text-primary)]">Agency Retainer Health Overview</h3>
+            <Link href="/dashboard/retainers" className="text-[11px] font-semibold text-[var(--color-brand-accent)] hover:underline">
+              View Full Retainer Board →
+            </Link>
           </div>
-          <div className="flex-1 flex items-center justify-center text-[var(--color-text-tertiary)] bg-[var(--color-bg-base)]/50 p-4 min-h-[200px]">
-            <div className="text-center">
-              <div className="w-16 h-16 border-4 border-dashed border-[var(--color-border-strong)] rounded-full mx-auto mb-3 flex items-center justify-center">
-                <span className="text-[10px] font-bold uppercase">Chart</span>
+          <div className="flex-1 p-5 flex flex-col justify-center bg-gradient-to-br from-slate-50 to-blue-50/30">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <p className="text-xs text-slate-500 font-medium">Current Monthly Recurring Revenue</p>
+                <p className="text-3xl font-extrabold text-slate-900 mt-1">₹{stats.mrr.toLocaleString('en-IN')}</p>
               </div>
-              <span className="text-[12px] font-medium">Pipeline visualization would load here.</span>
+              <div className="px-3 py-1.5 bg-green-100 text-green-800 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-green-600" /> Agency Engine Operational
+              </div>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
+              Track retainer renewals, billable days, and client health scores directly from your dedicated Retainer Health portal.
+            </p>
+            <div className="mt-4">
+              <Link
+                href="/dashboard/retainers"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+              >
+                Open Retainer & MRR Dashboard <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>
         
+        {/* Activity feed */}
         <div className="bg-white rounded border border-[var(--color-border-default)] shadow-sm flex flex-col min-h-0">
           <div className="flex items-center justify-between p-3 border-b border-[var(--color-border-default)] shrink-0 bg-[var(--color-bg-base)]">
             <h3 className="font-semibold text-[13px] text-[var(--color-text-primary)]">Recent Activities</h3>
@@ -139,7 +187,7 @@ export default async function DashboardPage() {
                         <img src={activity.owner.image} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <span className="text-[8px] font-bold text-[var(--color-text-secondary)]">
-                          {activity.owner?.name?.[0]}
+                          {activity.owner?.name?.[0] || 'U'}
                         </span>
                       )}
                     </div>

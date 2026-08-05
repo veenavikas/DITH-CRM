@@ -90,17 +90,47 @@ export async function PATCH(request: Request, { params }: Params) {
       },
     })
 
-    // Log activity if stage changed
+    // Log activity and create automated trigger tasks if stage changed
     if (parsed.data.stage && existingDeal && existingDeal.stage !== parsed.data.stage) {
+      const newStage = parsed.data.stage
       await logActivity({
-        title: `Deal stage changed to ${parsed.data.stage}`,
-        description: `Stage moved from ${existingDeal.stage} to ${parsed.data.stage}`,
+        title: `Deal stage changed to ${newStage}`,
+        description: `Stage moved from ${existingDeal.stage} to ${newStage}`,
         type: 'DEAL',
         userId: session.user.id!,
         dealId: deal.id,
         companyId: deal.companyId || undefined,
         contactId: deal.contactId || undefined,
       })
+
+      // Stage-specific automated task triggers
+      let autoTaskTitle = ''
+      let autoTaskDesc = ''
+
+      if (newStage === 'PROPOSAL') {
+        autoTaskTitle = `🤖 Auto Task: Send Proposal to ${deal.company?.name || 'Client'}`
+        autoTaskDesc = `Deal moved to Proposal stage. Generate & deliver proposal PDF to contact.`
+      } else if (newStage === 'NEGOTIATION') {
+        autoTaskTitle = `🤖 Auto Task: Commercial & Legal Sign-off for ${deal.title}`
+        autoTaskDesc = `Deal in Negotiation. Finalize payment milestones and contract terms.`
+      } else if (newStage === 'CLOSED_WON') {
+        autoTaskTitle = `🤖 Auto Task: Client Onboarding & Project Kickoff`
+        autoTaskDesc = `Deal Closed Won! Launch project and notify account lead.`
+      }
+
+      if (autoTaskTitle) {
+        await prisma.activity.create({
+          data: {
+            type: 'TASK',
+            title: autoTaskTitle,
+            description: autoTaskDesc,
+            dealId: deal.id,
+            contactId: deal.contactId || undefined,
+            companyId: deal.companyId || undefined,
+            ownerId: session.user.id!,
+          },
+        })
+      }
     }
 
     return NextResponse.json({ success: true, data: deal })

@@ -13,18 +13,31 @@ import { PageLoader } from '@/components/shared/LoadingSpinner'
 import { formatDistanceToNow } from 'date-fns'
 import { useState, use } from 'react'
 import { ContactForm } from '@/components/contacts/ContactForm'
+import { LeadScoreExplanationModal } from '@/components/contacts/LeadScoreExplanationModal'
+import { EmailComposerModal } from '@/components/email/EmailComposerModal'
+import { WhatsAppModal } from '@/components/shared/WhatsAppModal'
 import type { ContactInput } from '@/lib/validations'
 
-function LeadScoreBar({ score }: { score: number | null }) {
+function LeadScoreBar({ score, onExplain }: { score: number | null; onExplain?: () => void }) {
   if (score === null) return null
   const color = score >= 70 ? 'bg-green-500' : score >= 30 ? 'bg-amber-500' : 'bg-red-500'
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5 bg-[var(--color-bg-base)] p-3 rounded-xl border border-[var(--color-border-default)]">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-[var(--color-text-tertiary)]">Lead score</span>
-        <span className={cn('font-bold', score >= 70 ? 'text-green-600' : score >= 30 ? 'text-amber-600' : 'text-red-600')}>
-          {score}/100
-        </span>
+        <span className="text-[var(--color-text-tertiary)] font-medium">Lead score</span>
+        <div className="flex items-center gap-1.5">
+          <span className={cn('font-bold', score >= 70 ? 'text-green-600' : score >= 30 ? 'text-amber-600' : 'text-red-600')}>
+            {score}/100
+          </span>
+          {onExplain && (
+            <button
+              onClick={onExplain}
+              className="text-[10px] text-blue-600 hover:text-blue-800 font-semibold underline underline-offset-2 ml-1"
+            >
+              Why this score?
+            </button>
+          )}
+        </div>
       </div>
       <div className="h-2 bg-[var(--color-bg-subtle)] rounded-full overflow-hidden">
         <div className={cn('h-full rounded-full transition-all', color)} style={{ width: `${score}%` }} />
@@ -45,6 +58,9 @@ export default function ContactDetailPage({ params }: PageProps) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [showScoreModal, setShowScoreModal] = useState(false)
+  const [showEmailModal, setShowEmailModal] = useState(false)
+  const [showWhatsAppModal, setShowWhatsAppModal] = useState(false)
 
   if (isLoading) return <PageLoader />
   if (isError || !data || !data.success) {
@@ -148,8 +164,18 @@ export default function ContactDetailPage({ params }: PageProps) {
 
             {/* Lead score */}
             <div className="mt-4">
-              <LeadScoreBar score={contact.leadScore} />
+              <LeadScoreBar score={contact.leadScore} onExplain={() => setShowScoreModal(true)} />
             </div>
+
+            {/* Email quick action */}
+            {contact.email && (
+              <button
+                onClick={() => setShowEmailModal(true)}
+                className="w-full mt-3 py-2 px-3 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border border-blue-200"
+              >
+                <Mail className="w-3.5 h-3.5" /> Send Email via Copilot
+              </button>
+            )}
           </div>
 
           {/* Contact details */}
@@ -166,12 +192,20 @@ export default function ContactDetailPage({ params }: PageProps) {
               </a>
             )}
             {contact.phone && (
-              <a href={`tel:${contact.phone}`} className="flex items-center gap-2.5 group">
-                <Phone className="w-4 h-4 text-[var(--color-text-tertiary)] shrink-0" />
-                <span className="text-sm text-[var(--color-text-secondary)] group-hover:text-[var(--color-brand-accent)] transition-colors">
-                  {contact.phone}
-                </span>
-              </a>
+              <div className="flex items-center justify-between group">
+                <a href={`tel:${contact.phone}`} className="flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 text-[var(--color-text-tertiary)] shrink-0" />
+                  <span className="text-sm text-[var(--color-text-secondary)] group-hover:text-[var(--color-brand-accent)] transition-colors">
+                    {contact.phone}
+                  </span>
+                </a>
+                <button
+                  onClick={() => setShowWhatsAppModal(true)}
+                  className="px-2 py-0.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded text-[11px] font-bold border border-emerald-200 transition-colors"
+                >
+                  WhatsApp
+                </button>
+              </div>
             )}
             {contact.linkedIn && (
               <a href={contact.linkedIn} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 group">
@@ -375,6 +409,35 @@ export default function ContactDetailPage({ params }: PageProps) {
             </div>
           </div>
         </div>
+      )}
+
+      {/* AI Score breakdown modal */}
+      {showScoreModal && (
+        <LeadScoreExplanationModal
+          contactId={id}
+          contactName={`${contact.firstName} ${contact.lastName}`}
+          onClose={() => setShowScoreModal(false)}
+        />
+      )}
+
+      {/* Smart Email Composer modal */}
+      {showEmailModal && contact.email && (
+        <EmailComposerModal
+          contactId={id}
+          contactName={`${contact.firstName} ${contact.lastName}`}
+          contactEmail={contact.email}
+          onClose={() => setShowEmailModal(false)}
+        />
+      )}
+
+      {/* WhatsApp Assistant modal */}
+      {showWhatsAppModal && contact.phone && (
+        <WhatsAppModal
+          contactId={id}
+          contactName={`${contact.firstName} ${contact.lastName}`}
+          phone={contact.phone}
+          onClose={() => setShowWhatsAppModal(false)}
+        />
       )}
     </div>
   )

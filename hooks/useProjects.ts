@@ -4,12 +4,13 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Project, ProjectInput, ApiResponse, PaginatedResponse } from '@/types'
 import { toast } from 'sonner'
 
-export function useProjects(filters: { page?: number; perPage?: number; search?: string; status?: string } = {}) {
+export function useProjects(filters: { page?: number; perPage?: number; search?: string; status?: string; type?: string } = {}) {
   const queryParams = new URLSearchParams()
   if (filters.page) queryParams.set('page', filters.page.toString())
   if (filters.perPage) queryParams.set('perPage', filters.perPage.toString())
   if (filters.search) queryParams.set('search', filters.search)
   if (filters.status) queryParams.set('status', filters.status)
+  if (filters.type) queryParams.set('type', filters.type)
 
   return useQuery<PaginatedResponse<Project>>({
     queryKey: ['projects', filters],

@@ -10,7 +10,13 @@ import {
   CheckCircle2,
   Clock,
   Filter,
-  Search
+  Search,
+  PhoneCall,
+  Mail,
+  FileText,
+  Video,
+  Users,
+  CheckSquare
 } from 'lucide-react'
 import { useActivities } from '@/hooks/useActivities'
 import { PageLoader } from '@/components/shared/LoadingSpinner'
@@ -19,6 +25,12 @@ import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
 const TYPE_ICONS: Record<string, any> = {
+  CALL: PhoneCall,
+  EMAIL: Mail,
+  MEETING: Users,
+  NOTE: FileText,
+  TASK: CheckSquare,
+  DEMO: Video,
   CONTACT: User,
   DEAL: TrendingUp,
   COMPANY: Building2,
@@ -27,6 +39,12 @@ const TYPE_ICONS: Record<string, any> = {
 }
 
 const TYPE_COLORS: Record<string, string> = {
+  CALL: 'text-blue-600 bg-blue-50',
+  EMAIL: 'text-indigo-600 bg-indigo-50',
+  MEETING: 'text-purple-600 bg-purple-50',
+  NOTE: 'text-amber-600 bg-amber-50',
+  TASK: 'text-emerald-600 bg-emerald-50',
+  DEMO: 'text-cyan-600 bg-cyan-50',
   CONTACT: 'text-orange-500 bg-orange-50',
   DEAL: 'text-green-500 bg-green-50',
   COMPANY: 'text-blue-500 bg-blue-50',
@@ -58,11 +76,15 @@ export default function ActivitiesPage() {
             className="pl-10 pr-8 py-2 bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-accent)] appearance-none transition-all cursor-pointer"
           >
             <option value="">All activity types</option>
+            <option value="CALL">Calls</option>
+            <option value="EMAIL">Emails</option>
+            <option value="MEETING">Meetings</option>
+            <option value="NOTE">Notes</option>
+            <option value="TASK">Tasks</option>
             <option value="CONTACT">Contacts</option>
             <option value="DEAL">Deals</option>
             <option value="COMPANY">Companies</option>
             <option value="PROJECT">Projects</option>
-            <option value="MILESTONE">Milestones</option>
           </select>
         </div>
       </div>

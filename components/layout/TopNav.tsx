@@ -2,9 +2,10 @@
 
 import { useSession, signOut } from 'next-auth/react'
 import { Bell, ChevronDown, LogOut, User, Search, Plus, Settings, HelpCircle, ChevronRight } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { CommandPalette } from '@/components/shared/CommandPalette'
 
 interface TopNavProps {
   title?: string
@@ -13,8 +14,23 @@ interface TopNavProps {
 export function TopNav({ title }: TopNavProps) {
   const { data: session } = useSession()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+
+  // Global Cmd+K / Ctrl+K shortcut
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault()
+        setPaletteOpen((v) => !v)
+      }
+    }
+    document.addEventListener('keydown', handler)
+    return () => document.removeEventListener('keydown', handler)
+  }, [])
 
   return (
+    <>
+    <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     <header className="h-14 bg-[var(--color-bg-surface)] border-b border-[var(--color-border-default)] flex items-center justify-between px-5 shrink-0 z-20">
       {/* Left section / Breadcrumbs */}
       <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -31,18 +47,18 @@ export function TopNav({ title }: TopNavProps) {
         )}
       </div>
 
-      {/* Center section / Global Search */}
+      {/* Center section / Global Search trigger */}
       <div className="flex-1 max-w-xl mx-4 hidden sm:block">
-        <div className="relative w-full">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-3.5 w-3.5 text-[var(--color-text-tertiary)]" />
-          </div>
-          <input
-            type="text"
-            className="block w-full pl-9 pr-3 py-1.5 border border-[var(--color-border-default)] rounded text-[13px] placeholder-[var(--color-text-tertiary)] bg-[var(--color-bg-base)] focus:outline-none focus:ring-1 focus:ring-[var(--color-brand-accent)] focus:border-[var(--color-brand-accent)] transition-colors"
-            placeholder="Search all records..."
-          />
-        </div>
+        <button
+          onClick={() => setPaletteOpen(true)}
+          className="w-full flex items-center gap-2 pl-3 pr-3 py-1.5 border border-[var(--color-border-default)] rounded text-[13px] text-[var(--color-text-tertiary)] bg-[var(--color-bg-base)] hover:border-[var(--color-brand-accent)] hover:bg-white transition-colors group"
+        >
+          <Search className="h-3.5 w-3.5 shrink-0" />
+          <span className="flex-1 text-left">Search all records...</span>
+          <kbd className="hidden lg:flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium bg-white border border-[var(--color-border-default)] rounded group-hover:border-[var(--color-brand-accent)] transition-colors">
+            <span className="font-sans">⌘</span>K
+          </kbd>
+        </button>
       </div>
 
       {/* Right section */}
@@ -107,5 +123,6 @@ export function TopNav({ title }: TopNavProps) {
         </div>
       </div>
     </header>
+    </>
   )
 }

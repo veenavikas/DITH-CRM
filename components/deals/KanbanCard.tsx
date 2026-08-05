@@ -71,7 +71,7 @@ export function KanbanCard({ deal }: KanbanCardProps) {
           </div>
         )}
 
-        <div className="flex items-center justify-between mt-1">
+        <div className="flex items-center justify-between mt-1 pt-1 border-t border-[var(--color-border-default)]">
           <div className="flex items-center gap-1 flex-wrap">
             <span className={cn('text-[9px] font-bold px-1 py-0.5 rounded uppercase tracking-wider', DEAL_STAGE_COLORS[deal.stage])}>
               {DEAL_STAGE_LABELS[deal.stage]}

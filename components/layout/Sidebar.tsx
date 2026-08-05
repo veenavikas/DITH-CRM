@@ -17,7 +17,9 @@ import {
   Zap,
   Target,
   CheckSquare,
-  ListTodo
+  ListTodo,
+  ShieldAlert,
+  FileText
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -30,6 +32,7 @@ const navGroups = [
       { href: '/dashboard/contacts', label: 'Contacts', icon: Users },
       { href: '/dashboard/companies', label: 'Accounts', icon: Building2 },
       { href: '/dashboard/deals', label: 'Deals', icon: TrendingUp },
+      { href: '/dashboard/invoices', label: 'Invoices', icon: FileText },
     ]
   },
   {
@@ -43,7 +46,8 @@ const navGroups = [
   {
     label: 'Operations',
     items: [
-      { href: '/dashboard/projects', label: 'Projects', icon: FolderKanban, badge: 'AGENCY' },
+      { href: '/dashboard/projects', label: 'Projects', icon: FolderKanban },
+      { href: '/dashboard/retainers', label: 'Retainer Health', icon: ShieldAlert, badge: 'MRR' },
       { href: '/dashboard/reports', label: 'Reports', icon: BarChart3 },
     ]
   }

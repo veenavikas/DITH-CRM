@@ -6,6 +6,7 @@ import prisma from "@/lib/db";
 import { z } from "zod";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "dithub-crm-secret-key-2026-super-secure",
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
   providers: [

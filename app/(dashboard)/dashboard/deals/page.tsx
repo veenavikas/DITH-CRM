@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, LayoutGrid, List } from 'lucide-react'
+import { Plus, LayoutGrid, List, FileText } from 'lucide-react'
 import { useDeals, useCreateDeal } from '@/hooks/useDeals'
 import { KanbanBoard } from '@/components/deals/KanbanBoard'
 import { DealForm } from '@/components/deals/DealForm'
+import { ProposalModal } from '@/components/deals/ProposalModal'
 import { PageLoader } from '@/components/shared/LoadingSpinner'
 import type { DealStage } from '@/types'
 import type { DealInput } from '@/lib/validations'
@@ -13,6 +14,7 @@ export default function DealsPage() {
   const { data, isLoading } = useDeals()
   const createDeal = useCreateDeal()
   const [showForm, setShowForm] = useState(false)
+  const [showProposalModal, setShowProposalModal] = useState(false)
   const [initialStage, setInitialStage] = useState<DealStage>('LEAD')
 
   const handleAddDeal = (stage?: DealStage) => {
@@ -37,6 +39,13 @@ export default function DealsPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowProposalModal(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition-colors shadow-sm"
+          >
+            <FileText className="w-4 h-4 text-blue-400" />
+            Create Proposal
+          </button>
           <div className="flex items-center bg-[var(--color-bg-subtle)] p-1 rounded-lg border border-[var(--color-border-default)]">
             <button className="p-1.5 bg-white shadow-sm rounded-md text-[var(--color-brand-accent)]">
               <LayoutGrid className="w-4 h-4" />
@@ -91,6 +100,10 @@ export default function DealsPage() {
             </div>
           </div>
         </div>
+      )}
+      {/* Proposal Modal */}
+      {showProposalModal && (
+        <ProposalModal onClose={() => setShowProposalModal(false)} />
       )}
     </div>
   )
