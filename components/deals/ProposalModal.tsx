@@ -129,19 +129,19 @@ export function ProposalModal({ deal: providedDeal, onClose }: ProposalModalProp
   }
 
   return (
-    <div className="printable-modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm overflow-y-auto">
+    <div className="printable-modal-overlay fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm overflow-y-auto p-4 sm:p-6 flex items-start sm:items-center justify-center">
       
       {/* CSS for Ultra-Clean Full Multi-Page PDF Output */}
       <style jsx global>{`
         @media print {
           @page {
             size: A4 portrait;
-            margin: 10mm;
+            margin: 12mm 10mm;
           }
           html, body {
             background: #ffffff !important;
             height: auto !important;
-            min-height: 100% !important;
+            min-height: 0 !important;
             overflow: visible !important;
           }
           body * {
@@ -153,31 +153,38 @@ export function ProposalModal({ deal: providedDeal, onClose }: ProposalModalProp
           }
           .printable-modal-overlay {
             position: static !important;
+            display: block !important;
             width: 100% !important;
             height: auto !important;
+            min-height: 0 !important;
             max-height: none !important;
             overflow: visible !important;
             background: #ffffff !important;
             padding: 0 !important;
             margin: 0 !important;
-            display: block !important;
           }
           .printable-modal-content {
             position: static !important;
+            display: block !important;
             box-shadow: none !important;
             border: none !important;
             max-height: none !important;
             height: auto !important;
+            min-height: 0 !important;
             overflow: visible !important;
             width: 100% !important;
             border-radius: 0 !important;
+            margin: 0 !important;
           }
           .printable-canvas {
             position: static !important;
+            display: block !important;
             max-height: none !important;
             height: auto !important;
+            min-height: 0 !important;
             overflow: visible !important;
             padding: 0 !important;
+            margin: 0 !important;
           }
           .no-print {
             display: none !important;
@@ -185,7 +192,7 @@ export function ProposalModal({ deal: providedDeal, onClose }: ProposalModalProp
         }
       `}</style>
 
-      <div className="printable-modal-content relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-300 overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="printable-modal-content relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-300 my-auto flex flex-col overflow-hidden">
         
         {/* Top Executive Toolbar (Hidden in Print) */}
         <div className="no-print flex flex-wrap items-center justify-between px-6 py-3.5 bg-slate-900 text-white shrink-0 gap-3 border-b border-slate-800">
@@ -232,7 +239,7 @@ export function ProposalModal({ deal: providedDeal, onClose }: ProposalModalProp
         </div>
 
         {/* Printable Proposal Canvas */}
-        <div className="printable-canvas p-8 overflow-y-auto bg-white text-slate-900 font-sans space-y-8">
+        <div className="printable-canvas p-8 overflow-y-auto max-h-[78vh] bg-white text-slate-900 font-sans space-y-8">
           
           {/* Cover Header Bar */}
           <div className="flex justify-between items-start border-b-2 border-slate-900 pb-6">
