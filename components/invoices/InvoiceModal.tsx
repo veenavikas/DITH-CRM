@@ -128,7 +128,86 @@ export function InvoiceModal({ onClose, initialClient }: InvoiceModalProps) {
   }
 
   const handlePrint = () => {
-    window.print()
+    const container = document.getElementById('invoice-printable-canvas')
+    if (!container) {
+      window.print()
+      return
+    }
+
+    const clone = container.cloneNode(true) as HTMLElement
+    
+    // Replace inputs with clean text spans
+    clone.querySelectorAll('input').forEach((input) => {
+      const span = document.createElement('span')
+      span.textContent = input.value
+      span.className = input.className.replace(/border[^\s]*/g, '').replace(/bg-[^\s]*/g, '')
+      input.parentNode?.replaceChild(span, input)
+    })
+
+    // Replace textareas with clean text blocks
+    clone.querySelectorAll('textarea').forEach((textarea) => {
+      const div = document.createElement('div')
+      div.textContent = textarea.value
+      div.className = textarea.className.replace(/border[^\s]*/g, '').replace(/bg-[^\s]*/g, '')
+      textarea.parentNode?.replaceChild(div, textarea)
+    })
+
+    // Replace selects with text spans
+    clone.querySelectorAll('select').forEach((select) => {
+      const span = document.createElement('span')
+      span.textContent = select.options[select.selectedIndex]?.text || select.value
+      span.className = select.className.replace(/border[^\s]*/g, '').replace(/bg-[^\s]*/g, '')
+      select.parentNode?.replaceChild(span, select)
+    })
+
+    // Remove no-print controls
+    clone.querySelectorAll('.no-print').forEach((el) => el.remove())
+
+    const printWindow = window.open('', '_blank', 'width=950,height=1100')
+    if (!printWindow) {
+      window.print()
+      return
+    }
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>${invoiceNumber || 'Invoice'} - DIGITAL IT HUB</title>
+          <script src="https://cdn.tailwindcss.com"></script>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 12mm 10mm;
+            }
+            body {
+              background: #ffffff !important;
+              color: #0f172a !important;
+              font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+              padding: 15px;
+              margin: 0;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            .no-print {
+              display: none !important;
+            }
+          </style>
+        </head>
+        <body>
+          <div style="max-width: 850px; margin: 0 auto;">
+            ${clone.innerHTML}
+          </div>
+          <script>
+            setTimeout(() => {
+              window.print();
+              setTimeout(() => window.close(), 600);
+            }, 600);
+          </script>
+        </body>
+      </html>
+    `)
+    printWindow.document.close()
   }
 
   const handleSend = () => {
@@ -137,72 +216,10 @@ export function InvoiceModal({ onClose, initialClient }: InvoiceModalProps) {
   }
 
   return (
-    <div className="printable-modal-overlay fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm overflow-y-auto p-4 sm:p-6 flex items-start sm:items-center justify-center">
-      
-      {/* CSS for Isolated Print Document */}
-      <style jsx global>{`
-        @media print {
-          @page {
-            size: A4 portrait;
-            margin: 12mm 10mm;
-          }
-          html, body {
-            background: #ffffff !important;
-            height: auto !important;
-            min-height: 0 !important;
-            overflow: visible !important;
-          }
-          body * {
-            visibility: hidden !important;
-          }
-          .printable-modal-overlay,
-          .printable-modal-overlay * {
-            visibility: visible !important;
-          }
-          .printable-modal-overlay {
-            position: static !important;
-            display: block !important;
-            width: 100% !important;
-            height: auto !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            overflow: visible !important;
-            background: #ffffff !important;
-            padding: 0 !important;
-            margin: 0 !important;
-          }
-          .printable-modal-content {
-            position: static !important;
-            display: block !important;
-            box-shadow: none !important;
-            border: none !important;
-            max-height: none !important;
-            height: auto !important;
-            min-height: 0 !important;
-            overflow: visible !important;
-            width: 100% !important;
-            border-radius: 0 !important;
-            margin: 0 !important;
-          }
-          .printable-canvas {
-            position: static !important;
-            display: block !important;
-            max-height: none !important;
-            height: auto !important;
-            min-height: 0 !important;
-            overflow: visible !important;
-            padding: 0 !important;
-            margin: 0 !important;
-          }
-          .no-print {
-            display: none !important;
-          }
-        }
-      `}</style>
-
-      <div className="printable-modal-content relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-300 my-auto flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm overflow-y-auto p-4 sm:p-6 flex items-start sm:items-center justify-center">
+      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-300 my-auto flex flex-col overflow-hidden max-h-[90vh]">
         
-        {/* Header Toolbar (Hidden in Print) */}
+        {/* Header Toolbar */}
         <div className="no-print flex flex-wrap items-center justify-between px-6 py-3.5 bg-slate-900 text-white shrink-0 gap-3 border-b border-slate-800">
           
           {/* Template Style Toggle Switcher */}
@@ -273,7 +290,7 @@ export function InvoiceModal({ onClose, initialClient }: InvoiceModalProps) {
           </div>
         </div>
 
-        {/* Dedicated Quick Edit Control Drawer for Bank & UPI QR (Hidden in Print) */}
+        {/* Dedicated Quick Edit Control Drawer for Bank & UPI QR */}
         {showSettingsDrawer && (
           <div className="no-print p-4 bg-slate-100 border-b border-slate-200 text-xs space-y-3 shrink-0">
             <div className="flex items-center justify-between">
@@ -329,8 +346,8 @@ export function InvoiceModal({ onClose, initialClient }: InvoiceModalProps) {
           </div>
         )}
 
-        {/* Printable Canvas Section */}
-        <div className="printable-canvas p-8 overflow-y-auto max-h-[78vh] bg-white text-slate-900 font-sans space-y-6">
+        {/* Printable Canvas Section Container */}
+        <div id="invoice-printable-canvas" className="p-8 overflow-y-auto bg-white text-slate-900 font-sans space-y-6 flex-1">
           
           {/* ========================================================= */}
           {/* OPTION 1: MODERN CORPORATE EXECUTIVE STYLE (100% EDITABLE) */}
