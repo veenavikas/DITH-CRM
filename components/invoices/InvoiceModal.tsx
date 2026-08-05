@@ -143,11 +143,14 @@ export function InvoiceModal({ onClose, initialClient }: InvoiceModalProps) {
       <style jsx global>{`
         @media print {
           @page {
-            size: auto;
-            margin: 0;
+            size: A4 portrait;
+            margin: 10mm;
           }
-          body {
+          html, body {
             background: #ffffff !important;
+            height: auto !important;
+            min-height: 100% !important;
+            overflow: visible !important;
           }
           body * {
             visibility: hidden !important;
@@ -157,22 +160,32 @@ export function InvoiceModal({ onClose, initialClient }: InvoiceModalProps) {
             visibility: visible !important;
           }
           .printable-modal-overlay {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: static !important;
             width: 100% !important;
             height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
             background: #ffffff !important;
-            padding: 12mm !important;
+            padding: 0 !important;
             margin: 0 !important;
             display: block !important;
           }
           .printable-modal-content {
+            position: static !important;
             box-shadow: none !important;
             border: none !important;
             max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
             width: 100% !important;
             border-radius: 0 !important;
+          }
+          .printable-canvas {
+            position: static !important;
+            max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
           }
           .no-print {
             display: none !important;
@@ -310,7 +323,7 @@ export function InvoiceModal({ onClose, initialClient }: InvoiceModalProps) {
         )}
 
         {/* Printable Canvas Section */}
-        <div className="p-8 overflow-y-auto bg-white text-slate-900 font-sans space-y-6">
+        <div className="printable-canvas p-8 overflow-y-auto bg-white text-slate-900 font-sans space-y-6">
           
           {/* ========================================================= */}
           {/* OPTION 1: MODERN CORPORATE EXECUTIVE STYLE (100% EDITABLE) */}
